@@ -366,9 +366,18 @@ function getAvailableTerms() {
 // 3. DASHBOARD & STATS
 // ==========================================
 
-var NOTION_TOKEN = 'ntn_K30250483172wMxPDJaiHUmHF5DRmU3aNj7y5RuglMk6iq'; 
-var DATABASE_ID = '1b4a3504c04d48c182068d064c38d1e1'; 
-var PROJECT_ID = '1920b44e-92fd-8013-828a-c06028c1c231';
+// Notion credentials live in Script Properties (Project Settings → Script properties):
+// NOTION_TOKEN, NOTION_DATABASE_ID, NOTION_PROJECT_ID — never hardcode them here.
+function _notionConfig() {
+  const props = PropertiesService.getScriptProperties();
+  const cfg = {
+    token: props.getProperty('NOTION_TOKEN') || '',
+    databaseId: props.getProperty('NOTION_DATABASE_ID') || '',
+    projectId: props.getProperty('NOTION_PROJECT_ID') || ''
+  };
+  if (!cfg.token || !cfg.databaseId) throw new Error('ยังไม่ได้ตั้งค่า NOTION_TOKEN / NOTION_DATABASE_ID ใน Script Properties');
+  return cfg;
+}
 
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
@@ -383,19 +392,21 @@ function doPost(e) {
 }
 
 function sendTaskToNotion(taskName) {
+  const notion = _notionConfig();
   const url = 'https://api.notion.com/v1/pages';
   const today = Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd");
-  const payload = { "parent": { "database_id": DATABASE_ID }, "icon": { "type": "emoji", "emoji": "✏️" }, "properties": { "Name": { "title": [{ "text": { "content": taskName } }] }, "Date": { "date": { "start": today } }, "Status": { "status": { "name": "Not started" } }, "Projects": { "relation": [{ "id": PROJECT_ID }] } } };
-  const options = { "method": "post", "headers": { "Authorization": "Bearer " + NOTION_TOKEN, "Notion-Version": "2022-06-28", "Content-Type": "application/json" }, "payload": JSON.stringify(payload), "muteHttpExceptions": true };
+  const payload = { "parent": { "database_id": notion.databaseId }, "icon": { "type": "emoji", "emoji": "✏️" }, "properties": { "Name": { "title": [{ "text": { "content": taskName } }] }, "Date": { "date": { "start": today } }, "Status": { "status": { "name": "Not started" } }, "Projects": { "relation": notion.projectId ? [{ "id": notion.projectId }] : [] } } };
+  const options = { "method": "post", "headers": { "Authorization": "Bearer " + notion.token, "Notion-Version": "2022-06-28", "Content-Type": "application/json" }, "payload": JSON.stringify(payload), "muteHttpExceptions": true };
   const response = UrlFetchApp.fetch(url, options);
   return response.getContentText();
 }
 
 function updateTaskStatus(pageId, isDone) {
+  const notion = _notionConfig();
   const url = 'https://api.notion.com/v1/pages/' + pageId;
   const statusName = (isDone === true || isDone === undefined) ? "Done" : "Not started";
   const payload = { "properties": { "Status": { "status": { "name": statusName } }, "Archive": { "checkbox": (isDone === true || isDone === undefined) } } };
-  const options = { "method": "patch", "headers": { "Authorization": "Bearer " + NOTION_TOKEN, "Notion-Version": "2022-06-28", "Content-Type": "application/json" }, "payload": JSON.stringify(payload), "muteHttpExceptions": true };
+  const options = { "method": "patch", "headers": { "Authorization": "Bearer " + notion.token, "Notion-Version": "2022-06-28", "Content-Type": "application/json" }, "payload": JSON.stringify(payload), "muteHttpExceptions": true };
   UrlFetchApp.fetch(url, options);
 }
 
@@ -3270,8 +3281,8 @@ const AMSS_HEADERS = {
 function _amssGetCredentials() {
   const props = PropertiesService.getScriptProperties();
   return {
-    username: props.getProperty('AMSS_USERNAME') || '41042010',
-    password: props.getProperty('AMSS_PASSWORD') || '41042010'
+    username: props.getProperty('AMSS_USERNAME') || '',
+    password: props.getProperty('AMSS_PASSWORD') || ''
   };
 }
 

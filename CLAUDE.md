@@ -275,11 +275,11 @@ verifyTeacherPermission(teacherId, subjectCode, className, term, year)
 
 ## Third-party Integrations
 
-- **Notion API** — Todo list, credentials เป็น global var ใน `Code.js` บรรทัด 204-206
+- **Notion API** — Todo list, credential อยู่ใน Script Properties: `NOTION_TOKEN`, `NOTION_DATABASE_ID`, `NOTION_PROJECT_ID` (อ่านผ่าน `_notionConfig()`)
 - **Google Drive** — อัปโหลดเอกสารสารบรรณ (`DriveApp`)
-- **AMSS** (`https://amss.sesaud.go.th`) — scaffold อยู่ใน `Code.js` (`_amssLogin`, `testAmssConnection`, `syncAmssIncoming`) แต่ **parked** เพราะ Cloudflare บล็อก Google server IPs ทุก request ครูใช้ credential `41042010`/`41042010` เก็บใน PropertiesService หรือ fallback hardcode
+- **AMSS** (`https://amss.sesaud.go.th`) — scaffold อยู่ใน `Code.js` (`_amssLogin`, `testAmssConnection`, `syncAmssIncoming`) แต่ **parked** เพราะ Cloudflare บล็อก Google server IPs ทุก request credential อยู่ใน Script Properties (`AMSS_USERNAME` / `AMSS_PASSWORD`) เท่านั้น ไม่มี fallback ในโค้ด
 
-> **ระวัง:** `NOTION_TOKEN`, `DATABASE_ID`, `PROJECT_ID` hardcode เป็น `var` ใน `Code.js` — อย่า push ขึ้น public repo
+> **ระวัง:** ห้ามฝัง token/รหัสผ่านใน `Code.js` — ค่าเดิมเคยอยู่ใน git history แล้ว ต้อง rotate
 
 ---
 
